@@ -280,6 +280,9 @@ locals {
         path "kv/data/homelab/graph-router/github-dispatch-token" {
           capabilities = ["read"]
         }
+        path "kv/data/homelab/graph-hdmi-switch/github-dispatch-token" {
+          capabilities = ["read"]
+        }
       EOT
     }
 
@@ -321,6 +324,9 @@ locals {
         path "kv/data/homelab/graph-router/github-dispatch-token" {
           capabilities = ["read"]
         }
+        path "kv/data/homelab/graph-ad-reporter/github-dispatch-token" {
+          capabilities = ["read"]
+        }
       EOT
     }
 
@@ -336,13 +342,18 @@ locals {
     }
 
     # Same shape as graph-ad-reporter-dispatch above, for graph-claude.
-    # Same shared dispatch-token path every subgraph's publish workflow
-    # already reads from, not a new path.
+    # Grants both the old shared dispatch-token path every subgraph's
+    # publish workflow still reads from, and graph-claude's own new
+    # dedicated path, during the split-graph-router-dispatch-token
+    # migration.
     graph-claude-dispatch = {
       namespace       = "github-runner"
       service_account = "github-runner-workload"
       policy          = <<-EOT
         path "kv/data/homelab/graph-router/github-dispatch-token" {
+          capabilities = ["read"]
+        }
+        path "kv/data/homelab/graph-claude/github-dispatch-token" {
           capabilities = ["read"]
         }
       EOT
@@ -1010,6 +1021,9 @@ locals {
       pi                      = ["pi1/private-key", "pizero/private-key", "pi5-8/private-key", "pi5-16/private-key", "k3s-join-token"]
       homelab                 = ["zot-readonly-password"]
       graph-router            = ["github-dispatch-token"]
+      graph-ad-reporter       = ["github-dispatch-token"]
+      graph-hdmi-switch       = ["github-dispatch-token"]
+      graph-claude            = ["github-dispatch-token"]
       } : [
       for key in keys : {
         app = app
