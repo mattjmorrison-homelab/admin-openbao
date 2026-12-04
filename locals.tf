@@ -348,6 +348,21 @@ locals {
       EOT
     }
 
+    # Lets docker-backstage's CI trigger an app-backstage rebuild via
+    # workflow_dispatch after publishing a new base image (same
+    # subgraph-deploy-triggers-router-rebuild pattern used for graph-router,
+    # applied here since app-backstage builds FROM docker-backstage's
+    # published image and has no other way to notice it changed).
+    docker-backstage-dispatch = {
+      namespace       = "github-runner"
+      service_account = "github-runner-workload"
+      policy          = <<-EOT
+        path "kv/data/homelab/docker-backstage/github-dispatch-token" {
+          capabilities = ["read"]
+        }
+      EOT
+    }
+
     # Same shape as graph-ad-reporter-discord above, for ui-ad-reporter.
     ui-ad-reporter-discord = {
       namespace       = "github-runner"
@@ -1010,6 +1025,7 @@ locals {
       pi                      = ["pi1/private-key", "pizero/private-key", "pi5-8/private-key", "pi5-16/private-key", "k3s-join-token"]
       homelab                 = ["zot-readonly-password"]
       graph-router            = ["github-dispatch-token"]
+      docker-backstage        = ["github-dispatch-token"]
       } : [
       for key in keys : {
         app = app
